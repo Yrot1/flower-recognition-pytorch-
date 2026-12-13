@@ -1,0 +1,21 @@
+# Python / Virtualenv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Raw & split dataset images (too large for git; manifest & samples are kept)
+dataset/raw/
+dataset/train/
+dataset/val/
+dataset/test/
+*.tgz
+*.tar.gz
+*.zip
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
