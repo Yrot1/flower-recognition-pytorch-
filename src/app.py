@@ -206,13 +206,23 @@ def predict():
     )
 
 
-if __name__ == "__main__":
+def init_app_or_exit() -> None:
+    if MODEL_STATE["loaded"]:
+        return
     try:
         load_model_once()
-        print(f"Model loaded successfully on {MODEL_STATE['device']}: {MODEL_STATE['config']['model_version']}")
+        print(
+            f"Model loaded successfully on {MODEL_STATE['device']}: "
+            f"{MODEL_STATE['config']['model_version']}"
+        )
     except Exception as exc:
         MODEL_STATE["error"] = str(exc)
         print(f"FATAL: Failed to load model: {exc}", file=sys.stderr)
         sys.exit(1)
 
+
+# Load model automatically for both WSGI (gunicorn src.app:app) and direct execution
+init_app_or_exit()
+
+if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=False)

@@ -233,7 +233,7 @@ def main() -> None:
     add_bullet(doc, f"真实花卉数据集经清洗去重后共 {data_summary['clean_total']} 张，严格划分为训练集/验证集/测试集，附带 dataset_manifest.csv 与 15 张样例图。", "真实数据闭环：")
     add_bullet(doc, "实现自建轻量 CNN（E1）、ResNet18 冻结主干（E2）与 ResNet18 全量微调+数据增强+余弦退火（E3）3 组对照实验，最优权重保存为 models/best_model.pth。", "PyTorch 模型训练：")
     add_bullet(doc, "完整保留 runs/ 下 3 组实验事件日志，记录训练/验证 Loss、Accuracy 与学习率变化曲线。", "TensorBoard 过程监控：")
-    add_bullet(doc, "基于 Flask + 原生 HTML/CSS/JS 构建响应式网页，实时加载 best_model.pth 推理并展示类别、置信度、Top-3 分布、耗时及养护指南。", "Web 实时推理系统：")
+    add_bullet(doc, "基于 Flask + 原生 HTML/CSS/JS 构建响应式网页，实时加载 best_model.pth 推理并展示类别、置信度、Top-3 分布、耗时及养护指南，并提供 Dockerfile 与 docker-compose.yml 支持容器化一键部署。", "Web 实时推理与容器化部署：")
 
     # ==================== 3. 需求分析与系统设计 ====================
     add_heading_1(doc, "2 需求分析与系统设计")
@@ -481,20 +481,79 @@ tensorboard --logdir runs --port 6006
     ]
     add_styled_table(doc, ["HTTP 方法", "接口路径", "功能说明", "返回格式"], api_rows, "表 10 前后端交互接口清单")
 
+    # ==================== 9. Docker 容器化部署 ====================
+    add_heading_1(doc, "9 Docker 容器化部署")
+    add_heading_2(doc, "9.1 容器镜像设计说明")
+    add_body_para(
+        doc,
+        "为确保评阅教师与部署环境能够零冲突复现本 Web 应用，项目编写了 Dockerfile、.dockerignore、requirements.docker.txt 与 docker-compose.yml。容器基于轻量级官方镜像 python:3.12-slim 构建，容器内工作目录固定为 /app，映射端口为 5000。线上推理镜像采用 CPU 版 PyTorch（torch==2.11.0+cpu、torchvision==0.26.0+cpu）与精简运行时依赖（Flask、Gunicorn、Pillow、NumPy），剔除训练数据集、TensorBoard 日志与报告文件，大幅减小镜像体积；服务入口使用 Gunicorn 多 Worker（gunicorn -b 0.0.0.0:5000 --workers 2 --timeout 120 src.app:app）托管，并内置 /health 健康检查探针。",
+    )
+    add_code_block(
+        doc,
+        """FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \\
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+COPY requirements.docker.txt .
+RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu \\
+        torch==2.11.0 torchvision==0.26.0 \\
+    && pip install --no-cache-dir -r requirements.docker.txt
+
+COPY src/ ./src/
+COPY frontend/ ./frontend/
+COPY models/best_model.pth ./models/best_model.pth
+COPY models/model_config.json ./models/model_config.json
+COPY models/eval_results.json ./models/eval_results.json
+COPY dataset/samples/ ./dataset/samples/
+
+EXPOSE 5000
+
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 \\
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"
+
+CMD ["gunicorn", "-b", "0.0.0.0:5000", "--workers", "2", "--timeout", "120", "src.app:app"]""",
+    )
+
+    add_heading_2(doc, "9.2 容器构建、启动与验收命令")
+    add_code_block(
+        doc,
+        """# 1. 构建 Docker 镜像（确保本地 Docker Desktop 已启动）
+docker build -t flower-classifier:v1 .
+
+# 2. 启动容器并映射宿主机 5000 端口（或使用 docker compose up -d）
+docker run -d --name flower-app -p 5000:5000 flower-classifier:v1
+
+# 3. 查看容器运行状态与启动日志
+docker ps
+docker logs flower-app""",
+    )
+    docker_rows = [
+        ["镜像构建成功", "docker images 可见 flower-classifier:v1", "基础镜像 python:3.12-slim + CPU PyTorch"],
+        ["容器路径与端口", "容器内工作目录 /app，映射端口 5000/tcp", "docker ps 显示 Up 与 0.0.0.0:5000->5000/tcp"],
+        ["健康检查通过", "访问 http://127.0.0.1:5000/health 返回 HTTP 200", "status=ok, model_loaded=true"],
+        ["模型信息接口", "访问 http://127.0.0.1:5000/model-info", "返回 E3-resnet18_finetune_lr3e-4 与 5 个类别"],
+        ["网页上传推理", "浏览器打开 http://127.0.0.1:5000 上传测试图", "实时返回预测类别、置信度、Top-3 与耗时"],
+        ["容器日志可追踪", "docker logs flower-app 输出模型加载日志", "缺失权重时拒绝启动并打印 FATAL 原因"],
+    ]
+    add_styled_table(doc, ["Docker 验收项", "检查方法与期望状态", "说明"], docker_rows, "表 11 Docker 容器化部署验收清单")
+
     # ==================== 10. 完整运行说明（必含项 5） ====================
-    add_heading_1(doc, "9 完整运行说明（必含核心内容）")
-    add_heading_2(doc, "9.1 运行环境与依赖要求")
+    add_heading_1(doc, "10 完整运行说明（必含核心内容）")
+    add_heading_2(doc, "10.1 运行环境与依赖要求")
     env_rows = [
-        ["操作系统", "Windows 10 / 11（64位，兼容 Linux / macOS）", "本地 CPU/GPU 均可运行"],
+        ["操作系统", "Windows 10 / 11（64位，兼容 Linux / macOS）", "本地 CPU/GPU 或 Docker 容器均可运行"],
         ["Python", "3.12.10", "建议使用 Python 3.10+"],
         ["PyTorch / torchvision", "2.11.0 / 0.26.0", "模型构建、训练与推理核心框架"],
         ["TensorBoard", "2.22.0", "读取 runs/ 日志并可视化曲线"],
-        ["Flask / Pillow", "3.1.3 / 12.1.1", "Web 服务接口与图像读写校验"],
-        ["scikit-learn / matplotlib", "1.8.0 / 3.10.8", "指标计算与报告图表生成"],
+        ["Flask / Gunicorn / Pillow", "3.1.3 / 23.0.0 / 12.1.1", "Web 服务、WSGI 容器托管与图像校验"],
+        ["Docker", "29.3.1（兼容 24.x+）", "镜像构建与容器运行（需启动 Docker Desktop）"],
     ]
-    add_styled_table(doc, ["组件名称", "实测版本", "作用说明"], env_rows, "表 11 项目实测运行环境清单")
+    add_styled_table(doc, ["组件名称", "实测版本", "作用说明"], env_rows, "表 12 项目实测运行环境清单")
 
-    add_heading_2(doc, "9.2 从环境安装到网页启动的完整命令")
+    add_heading_2(doc, "10.2 从环境安装到网页/容器启动的完整命令")
     add_code_block(
         doc,
         """# 1. 安装项目依赖（使用 requirements.txt）
@@ -515,20 +574,25 @@ python src/predict.py --image dataset/demo_test/demo_roses.jpg
 # 6. 启动 TensorBoard 查看训练曲线（访问 http://127.0.0.1:6006）
 tensorboard --logdir runs --port 6006
 
-# 7. 启动 Flask 后端与前端展示页面（访问 http://127.0.0.1:5000）
-python src/app.py""",
+# 7. 本地方式启动 Flask 后端与前端展示页面（访问 http://127.0.0.1:5000）
+python src/app.py
+
+# 8. Docker 容器化方式构建并启动 Web 服务（访问 http://127.0.0.1:5000）
+docker build -t flower-classifier:v1 .
+docker run -d --name flower-app -p 5000:5000 flower-classifier:v1""",
     )
 
-    add_heading_2(doc, "9.3 常见启动问题与排查方法")
+    add_heading_2(doc, "10.3 常见启动问题与排查方法")
     faq_rows = [
         ["启动 app.py 提示 Missing model weights", "models/best_model.pth 尚未生成或路径不在项目根目录", "在项目根目录运行 python src/train.py --exp e3 或检查当前工作目录"],
         ["TensorBoard 页面无数据曲线", "--logdir 路径未指向 runs/ 或终端工作目录错误", "确认在项目根目录执行 tensorboard --logdir runs --port 6006"],
         ["上传伪造后缀图片返回 HTTP 400", "后端 PIL.Image.verify() 拦截了非真实图像文件", "属于正常安全拦截机制，请上传真实 JPG/PNG/WEBP 图片"],
+        ["docker build/run 提示 pipe 连接失败", "宿主机 Docker Desktop 服务未启动", "先启动 Docker Desktop 等待引擎就绪后再执行 docker 命令"],
     ]
-    add_styled_table(doc, ["现象", "可能原因", "排查与解决方法"], faq_rows, "表 12 常见问题排查指南")
+    add_styled_table(doc, ["现象", "可能原因", "排查与解决方法"], faq_rows, "表 13 常见问题排查指南")
 
     # ==================== 11. 系统测试 ====================
-    add_heading_1(doc, "10 系统测试")
+    add_heading_1(doc, "11 系统测试")
     add_body_para(
         doc,
         "启动本地 Flask 服务后，通过自动化测试脚本与真实浏览器对接口功能及异常边界进行了全面实测（结果保存于 models/system_test_results.json），全部 8 项测试均一次通过：",
@@ -542,31 +606,32 @@ python src/app.py""",
             t["expected"],
             f"HTTP {t['status_code']}（{'通过' if t['passed'] else '失败'}）",
         ])
-    add_styled_table(doc, ["用例编号", "测试项目", "测试输入", "预期结果", "实测结果"], test_rows, "表 13 系统功能与异常边界测试实测结果")
+    add_styled_table(doc, ["用例编号", "测试项目", "测试输入", "预期结果", "实测结果"], test_rows, "表 14 系统功能与异常边界测试实测结果")
 
     # ==================== 12. 问题与改进 + 13. 总结 ====================
-    add_heading_1(doc, "11 问题与改进方向")
+    add_heading_1(doc, "12 问题与改进方向")
     add_bullet(doc, "在仅 CPU 环境下从零训练深度网络耗时较长，通过对比实验验证了 ResNet18 迁移学习的显著优势，6 个 Epoch 即收敛至 93.60% 验证准确率。", "训练效率优化：")
     add_bullet(doc, "针对数据集可能存在同一照片重复出现导致的虚高风险，在划分前引入 MD5 与 dHash 双重去重，剔除 7 张重复图并验证跨集合重合度为 0。", "防数据泄露保障：")
     add_bullet(doc, "后续可扩充更多常见花卉类别（如康乃馨、百合、绣球等），并引入目标检测/分割框选多朵花卉混合场景。", "未来扩展方向：")
 
-    add_heading_1(doc, "12 总结")
+    add_heading_1(doc, "13 总结")
     add_body_para(
         doc,
-        f"本项目严格按照深度学习工程规范，完成了从 {data_summary['clean_total']} 张真实花卉数据清洗、三组 PyTorch 模型训练、TensorBoard 实验过程对比、{eval_results['test_total']} 张独立测试集评估（Top-1 准确率 {eval_results['top1_accuracy']*100:.2f}%，Macro-F1 {eval_results['macro_f1']*100:.2f}%，CPU 平均耗时 {eval_results['cpu_latency']['mean_ms']} ms）到 Flask 响应式网页实时推理的全流程闭环。所有代码、权重、TensorBoard 日志与截图均可一一对应复现。",
+        f"本项目严格按照深度学习工程规范，完成了从 {data_summary['clean_total']} 张真实花卉数据清洗、三组 PyTorch 模型训练、TensorBoard 实验过程对比、{eval_results['test_total']} 张独立测试集评估（Top-1 准确率 {eval_results['top1_accuracy']*100:.2f}%，Macro-F1 {eval_results['macro_f1']*100:.2f}%，CPU 平均耗时 {eval_results['cpu_latency']['mean_ms']} ms）到 Flask + Docker 容器化部署及响应式网页实时推理的全流程闭环。所有代码、权重、TensorBoard 日志与截图均可一一对应复现。",
     )
 
     # ==================== 14. 参考文献与 AI 工具使用说明 ====================
-    add_heading_1(doc, "13 参考文献与 AI 工具使用说明")
+    add_heading_1(doc, "14 参考文献与 AI 工具使用说明")
     ref_rows = [
         ["Flower Photos 数据集", "https://storage.googleapis.com/download.tensorflow.org/example_images/flower_photos.tgz"],
         ["PyTorch 官方文档", "https://pytorch.org/docs/stable/"],
         ["TorchVision ResNet18 模型", "https://pytorch.org/vision/stable/models.html"],
         ["TensorBoard 使用文档", "https://www.tensorflow.org/tensorboard"],
         ["Flask Web 框架文档", "https://flask.palletsprojects.com/"],
+        ["Docker 官方文档", "https://docs.docker.com/"],
         ["本项目开源代码仓库", "见 source_repository.txt（提交前请替换为实际 GitHub/Gitee 仓库地址）"],
     ]
-    add_styled_table(doc, ["参考资料名称", "链接或说明"], ref_rows, "表 14 参考资料与项目地址")
+    add_styled_table(doc, ["参考资料名称", "链接或说明"], ref_rows, "表 15 参考资料与项目地址")
 
     add_body_para(
         doc,

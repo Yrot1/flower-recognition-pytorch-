@@ -57,9 +57,30 @@ python -m tensorboard.main --logdir runs --port 6006
 启动后浏览器访问：`http://127.0.0.1:6006`
 
 ## 8. 前后端系统启动命令
+
+### 方式 A：本地直接运行
 ```bash
 python src/app.py
 ```
+
+### 方式 B：Docker 容器化部署（推荐）
+- 容器工作目录：`/app`
+- 容器映射端口：`5000`
+- 容器内启动命令：`gunicorn -b 0.0.0.0:5000 --workers 2 --timeout 120 src.app:app`
+
+```bash
+# 构建镜像（需先启动 Docker Desktop）
+docker build -t flower-classifier:v1 .
+
+# 启动容器
+docker run -d --name flower-app -p 5000:5000 flower-classifier:v1
+# 或使用 Compose 一键启动：docker compose up -d
+
+# 查看容器状态与日志
+docker ps
+docker logs flower-app
+```
+
 启动后浏览器访问：`http://127.0.0.1:5000`
 - 健康检查接口：`GET http://127.0.0.1:5000/health`
 - 模型信息接口：`GET http://127.0.0.1:5000/model-info`

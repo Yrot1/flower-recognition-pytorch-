@@ -1,0 +1,10 @@
+services:
+  flower-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: flower-classifier:v1
+    container_name: flower-app
+    ports:
+      - "5000:5000"
+    restart: unless-stopped

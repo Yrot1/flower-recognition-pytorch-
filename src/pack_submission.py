@@ -31,6 +31,10 @@ def main() -> None:
     include_items = [
         (project_root / "README.md", f"{folder_name}/README.md"),
         (project_root / "requirements.txt", f"{folder_name}/requirements.txt"),
+        (project_root / "requirements.docker.txt", f"{folder_name}/requirements.docker.txt"),
+        (project_root / "Dockerfile", f"{folder_name}/Dockerfile"),
+        (project_root / ".dockerignore", f"{folder_name}/.dockerignore"),
+        (project_root / "docker-compose.yml", f"{folder_name}/docker-compose.yml"),
         (project_root / "source_repository.txt", f"{folder_name}/source_repository.txt"),
         (project_root / "src", f"{folder_name}/src"),
         (project_root / "frontend", f"{folder_name}/frontend"),

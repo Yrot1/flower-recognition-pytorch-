@@ -1,0 +1,15 @@
+.git/
+.venv/
+__pycache__/
+*.py[cod]
+*.zip
+*.tgz
+*.tar.gz
+dataset/raw/
+dataset/train/
+dataset/val/
+dataset/test/
+dataset/demo_test/
+runs/
+report/
+video/
