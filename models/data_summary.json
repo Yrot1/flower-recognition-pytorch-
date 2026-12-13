@@ -1,0 +1,58 @@
+{
+  "source_url": "https://storage.googleapis.com/download.tensorflow.org/example_images/flower_photos.tgz",
+  "license": "CC-BY 2.0 (Creative Commons Attribution 2.0, as specified in flower_photos/LICENSE.txt)",
+  "seed": 42,
+  "split_ratio": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15000000000000005
+  },
+  "raw_total": 3670,
+  "corrupted_removed": 0,
+  "too_small_removed": 0,
+  "duplicate_md5_removed": 3,
+  "duplicate_dhash_removed": 4,
+  "clean_total": 3663,
+  "classes": {
+    "daisy": {
+      "zh_name": "雏菊",
+      "total": 631,
+      "train": 441,
+      "val": 94,
+      "test": 96
+    },
+    "dandelion": {
+      "zh_name": "蒲公英",
+      "total": 897,
+      "train": 627,
+      "val": 134,
+      "test": 136
+    },
+    "roses": {
+      "zh_name": "玫瑰",
+      "total": 640,
+      "train": 448,
+      "val": 96,
+      "test": 96
+    },
+    "sunflowers": {
+      "zh_name": "向日葵",
+      "total": 697,
+      "train": 487,
+      "val": 104,
+      "test": 106
+    },
+    "tulips": {
+      "zh_name": "郁金香",
+      "total": 798,
+      "train": 558,
+      "val": 119,
+      "test": 121
+    }
+  },
+  "cross_split_dhash_overlap": {
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0
+  }
+}
