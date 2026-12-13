@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智能花卉品种识别与养护助手 | PyTorch</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- 顶部状态栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">✿</div>
+        <div>
+          <h1>智能花卉品种识别与养护助手</h1>
+          <p class="subtitle">基于 PyTorch ResNet18 迁移学习与 Flask 实时推理系统</p>
+        </div>
+      </div>
+      <div class="status-pills">
+        <span id="service-badge" class="pill pill-loading">模型状态检查中...</span>
+        <span id="model-version-pill" class="pill pill-info">模型: --</span>
+        <span id="device-pill" class="pill pill-info">设备: --</span>
+      </div>
+    </header>
+
+    <!-- 主体双栏区 -->
+    <main class="main-grid">
+      <!-- 左侧：上传与预览区 -->
+      <section class="card upload-card">
+        <div class="card-header">
+          <h2>1. 上传或采集花卉图片</h2>
+          <span class="hint-tag">支持 JPG / PNG / WEBP，≤ 10 MB</span>
+        </div>
+
+        <div id="drop-zone" class="drop-zone" tabindex="0">
+          <input type="file" id="file-input" accept=".jpg,.jpeg,.png,.webp,image/*" hidden />
+          <input type="file" id="camera-input" accept="image/*" capture="environment" hidden />
+
+          <div id="upload-placeholder" class="upload-placeholder">
+            <div class="upload-icon">📷</div>
+            <p class="upload-title">点击选择图片，或将花卉照片拖拽至此处</p>
+            <p class="upload-desc">也可使用手机/电脑摄像头实时拍照识别</p>
+          </div>
+
+          <div id="preview-wrapper" class="preview-wrapper hidden">
+            <img id="preview-img" alt="待识别花卉预览" />
+            <div class="file-meta">
+              <span id="file-name">--</span>
+              <span id="file-size">--</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button id="select-btn" type="button" class="btn btn-secondary">选择图片</button>
+          <button id="camera-btn" type="button" class="btn btn-secondary">摄像头拍照</button>
+          <button id="reset-btn" type="button" class="btn btn-ghost" disabled>重新选择</button>
+          <button id="predict-btn" type="button" class="btn btn-primary" disabled>开始识别</button>
+        </div>
+
+        <div id="error-banner" class="alert alert-error hidden"></div>
+
+        <!-- 快捷样例体验区（真实发送文件给 /predict） -->
+        <div class="samples-bar">
+          <span class="samples-label">快速体验真实样例图：</span>
+          <div class="sample-chips">
+            <button type="button" class="chip" data-sample="daisy_01.jpg">雏菊示例</button>
+            <button type="button" class="chip" data-sample="dandelion_01.jpg">蒲公英示例</button>
+            <button type="button" class="chip" data-sample="roses_01.jpg">玫瑰示例</button>
+            <button type="button" class="chip" data-sample="sunflowers_01.jpg">向日葵示例</button>
+            <button type="button" class="chip" data-sample="tulips_01.jpg">郁金香示例</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右侧：实时推理结果与养护建议区 -->
+      <section class="card result-card">
+        <div class="card-header">
+          <h2>2. 实时推理结果与养护指南</h2>
+          <span id="latency-badge" class="hint-tag">耗时: -- ms</span>
+        </div>
+
+        <div id="result-empty" class="result-empty">
+          <div class="empty-illust">🌿</div>
+          <p>请先在左侧上传一张花卉图片并点击“开始识别”</p>
+          <p class="sub-empty">前端会实时调用本地 PyTorch 模型接口返回识别结果</p>
+        </div>
+
+        <div id="result-loading" class="result-loading hidden">
+          <div class="spinner"></div>
+          <p>正在调用 PyTorch 模型进行实时推理...</p>
+        </div>
+
+        <div id="result-content" class="result-content hidden">
+          <div class="pred-hero">
+            <div>
+              <div class="pred-label">识别品种</div>
+              <div class="pred-name">
+                <span id="pred-zh">--</span>
+                <span id="pred-en" class="pred-en">(--)</span>
+              </div>
+            </div>
+            <div class="confidence-box">
+              <span class="conf-label">Top-1 置信度</span>
+              <span id="pred-conf" class="conf-value">--%</span>
+            </div>
+          </div>
+
+          <div id="low-conf-warning" class="alert alert-warn hidden">
+            ⚠ 当前置信度低于 65%，可能存在拍摄遮挡、光照不足或属于训练集外品种，建议人工复核。
+          </div>
+
+          <div class="section-block">
+            <h3>Top-3 类别概率分布</h3>
+            <div id="top3-list" class="top3-list"></div>
+          </div>
+
+          <div class="section-block care-box">
+            <h3>花卉科普与养护建议</h3>
+            <ul class="care-list">
+              <li><strong>花语寓意：</strong><span id="care-language">--</span></li>
+              <li><strong>光照需求：</strong><span id="care-sunlight">--</span></li>
+              <li><strong>浇水原则：</strong><span id="care-watering">--</span></li>
+              <li><strong>适宜温度：</strong><span id="care-temperature">--</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部说明区 -->
+    <footer class="card footer-card">
+      <div class="footer-grid">
+        <div>
+          <h4>模型与数据说明</h4>
+          <p id="model-desc">
+            模型基于 ImageNet-1K 预训练 ResNet18 全量微调，支持雏菊 (daisy)、蒲公英 (dandelion)、玫瑰 (roses)、向日葵 (sunflowers)、郁金香 (tulips) 5 类花卉识别。
+          </p>
+        </div>
+        <div>
+          <h4>使用提示</h4>
+          <p>
+            推理结果由后端加载 <code>models/best_model.pth</code> 实时计算生成，不写入本地缓存或伪造结果；上传图仅用于单次推理，不保存用户隐私文件。
+          </p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="/script.js"></script>
+</body>
+</html>

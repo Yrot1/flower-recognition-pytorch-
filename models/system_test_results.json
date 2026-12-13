@@ -1,0 +1,104 @@
+[
+  {
+    "id": "T01",
+    "name": "服务健康检查 (/health)",
+    "input": "GET /health",
+    "expected": "HTTP 200, model_loaded=True",
+    "status_code": 200,
+    "actual": {
+      "device": "CPU",
+      "model_loaded": true,
+      "model_version": "E3-resnet18_finetune_lr3e-4",
+      "status": "ok"
+    },
+    "passed": true
+  },
+  {
+    "id": "T02",
+    "name": "模型信息查询 (/model-info)",
+    "input": "GET /model-info",
+    "expected": "HTTP 200, 返回5类与版本",
+    "status_code": 200,
+    "actual": {
+      "model_version": "E3-resnet18_finetune_lr3e-4",
+      "classes": [
+        "daisy",
+        "dandelion",
+        "roses",
+        "sunflowers",
+        "tulips"
+      ]
+    },
+    "passed": true
+  },
+  {
+    "id": "T03",
+    "name": "正常 JPG 图片识别",
+    "input": "demo_sunflowers.jpg",
+    "expected": "HTTP 200, 预测 sunflowers",
+    "status_code": 200,
+    "actual": {
+      "prediction": "sunflowers",
+      "confidence": 0.9614,
+      "latency_ms": 25.31
+    },
+    "passed": true
+  },
+  {
+    "id": "T04",
+    "name": "正常 PNG 图片识别",
+    "input": "demo_tulips.png",
+    "expected": "HTTP 200, 预测 tulips",
+    "status_code": 200,
+    "actual": {
+      "prediction": "tulips",
+      "confidence": 0.9604,
+      "latency_ms": 15.75
+    },
+    "passed": true
+  },
+  {
+    "id": "T05",
+    "name": "超大文件拦截 (>10MB)",
+    "input": "11 MB 伪造文件",
+    "expected": "HTTP 413 拒绝并提示超限",
+    "status_code": 413,
+    "actual": {
+      "error": "上传文件超过 10 MB 限制，请压缩或更换图片后重试。"
+    },
+    "passed": true
+  },
+  {
+    "id": "T06",
+    "name": "伪造扩展名异常文件",
+    "input": "文本内容重命名为 fake.jpg",
+    "expected": "HTTP 400 真实格式校验失败",
+    "status_code": 400,
+    "actual": {
+      "error": "图片文件内容损坏或非有效图像格式，请检查后重试。"
+    },
+    "passed": true
+  },
+  {
+    "id": "T07",
+    "name": "空文件拦截",
+    "input": "0 字节 empty.jpg",
+    "expected": "HTTP 400 提示空文件",
+    "status_code": 400,
+    "actual": {
+      "error": "上传文件为空文件（0 字节）。"
+    },
+    "passed": true
+  },
+  {
+    "id": "T08",
+    "name": "不支持的扩展名拦截",
+    "input": "notes.txt",
+    "expected": "HTTP 400 提示扩展名不支持",
+    "status_code": 400,
+    "actual": {
+      "error": "不支持的文件扩展名 '.txt'，仅支持 JPG/PNG/WEBP。"
+    },
+    "passed": true
+  }
+]
