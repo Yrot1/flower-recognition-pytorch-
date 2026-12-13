@@ -107,9 +107,9 @@ def plot_case_grid(
 ) -> None:
     if not cases:
         return
-    cols = min(3, len(cases))
+    cols = 2 if len(cases) == 4 else min(3, len(cases))
     rows = (len(cases) + cols - 1) // cols
-    fig, axes = plt.subplots(rows, cols, figsize=(4.5 * cols, 4.3 * rows), dpi=180)
+    fig, axes = plt.subplots(rows, cols, figsize=(4.8 * cols, 4.3 * rows), dpi=180)
     if rows == 1 and cols == 1:
         axes_list = [axes]
     else:
@@ -135,8 +135,8 @@ def plot_case_grid(
         ax.set_xticks([])
         ax.set_yticks([])
 
-    fig.suptitle(title, fontsize=13, fontweight="bold", y=1.01)
-    fig.tight_layout()
+    fig.suptitle(title, fontsize=13, fontweight="bold", y=0.99)
+    fig.tight_layout(rect=[0, 0, 1, 0.96], h_pad=1.8, w_pad=1.0)
     fig.savefig(save_path, dpi=180, bbox_inches="tight")
     plt.close(fig)
 

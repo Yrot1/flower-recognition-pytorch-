@@ -100,19 +100,28 @@ function handleSelectedFile(file) {
     ? file.name.split(".").pop().toLowerCase()
     : "";
   if (!ALLOWED_EXTS.includes(ext)) {
+    fileInput.value = "";
+    cameraInput.value = "";
     showError(`不支持的文件格式（.${ext || "未知"}），请上传 JPG、PNG 或 WEBP 图片。`);
     return;
   }
   if (file.size === 0) {
+    fileInput.value = "";
+    cameraInput.value = "";
     showError("所选文件为空文件（0 字节），请重新选择。");
     return;
   }
   if (file.size > MAX_SIZE_BYTES) {
+    fileInput.value = "";
+    cameraInput.value = "";
     showError(`文件大小 (${formatBytes(file.size)}) 超过 10 MB 限制，请更换图片。`);
     return;
   }
 
   selectedFile = file;
+  setResultView("empty");
+  latencyBadge.textContent = "耗时: -- ms";
+  lowConfWarning.classList.add("hidden");
   const reader = new FileReader();
   reader.onload = (e) => {
     previewImg.src = e.target.result;

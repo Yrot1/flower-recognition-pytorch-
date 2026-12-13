@@ -19,3 +19,6 @@ dataset/test/
 Thumbs.db
 .vscode/
 .idea/
+
+# Intermediate experiment checkpoints (only best_model.pth is tracked)
+models/e*_best.pth

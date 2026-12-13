@@ -405,10 +405,14 @@ body {
 
 .top3-item {
   display: grid;
-  grid-template-columns: 110px 1fr 56px;
+  grid-template-columns: 152px 1fr 58px;
   align-items: center;
   gap: 10px;
   font-size: 13px;
+}
+
+.top3-item > span:first-child {
+  white-space: nowrap;
 }
 
 .bar-track {

@@ -39,8 +39,8 @@ def set_run_font(run, font_name="微软雅黑", size_pt=10.5, bold=False, color=
 
 def add_body_para(doc: Document, text: str, bold_prefix: str = "", space_after=5):
     p = doc.add_paragraph()
-    p.paragraph_format.line_spacing = 1.3
-    p.paragraph_format.space_after = Pt(space_after)
+    p.paragraph_format.line_spacing = 1.22
+    p.paragraph_format.space_after = Pt(4)
     if bold_prefix:
         r_pre = p.add_run(bold_prefix)
         set_run_font(r_pre, size_pt=10.5, bold=True, color=RGBColor(0x11, 0x18, 0x27))
@@ -62,7 +62,7 @@ def add_bullet(doc: Document, text: str, bold_prefix: str = ""):
 
 
 def add_heading_1(doc: Document, text: str):
-    p = doc.add_paragraph()
+    p = doc.add_paragraph(style="Heading 1")
     p.paragraph_format.space_before = Pt(14)
     p.paragraph_format.space_after = Pt(6)
     p.paragraph_format.keep_with_next = True
@@ -72,13 +72,66 @@ def add_heading_1(doc: Document, text: str):
 
 
 def add_heading_2(doc: Document, text: str):
-    p = doc.add_paragraph()
+    p = doc.add_paragraph(style="Heading 2")
     p.paragraph_format.space_before = Pt(10)
     p.paragraph_format.space_after = Pt(4)
     p.paragraph_format.keep_with_next = True
     r = p.add_run(text)
     set_run_font(r, size_pt=12.5, bold=True, color=RGBColor(0x1E, 0x40, 0xAF))
     return p
+
+
+def add_field(run, field_str: str) -> None:
+    fld_begin = OxmlElement("w:fldChar")
+    fld_begin.set(qn("w:fldCharType"), "begin")
+    instr = OxmlElement("w:instrText")
+    instr.set(qn("xml:space"), "preserve")
+    instr.text = f" {field_str} "
+    fld_sep = OxmlElement("w:fldChar")
+    fld_sep.set(qn("w:fldCharType"), "separate")
+    fld_end = OxmlElement("w:fldChar")
+    fld_end.set(qn("w:fldCharType"), "end")
+    run._r.append(fld_begin)
+    run._r.append(instr)
+    run._r.append(fld_sep)
+    run._r.append(fld_end)
+
+
+def configure_footer_page_numbers(section) -> None:
+    section.different_first_page_header_footer = True
+    footer = section.footer
+    p = footer.paragraphs[0]
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(0)
+    p.paragraph_format.space_after = Pt(0)
+    for text_or_field, is_field in [
+        ("第 ", False),
+        ("PAGE", True),
+        (" 页 / 共 ", False),
+        ("NUMPAGES", True),
+        (" 页", False),
+    ]:
+        r = p.add_run()
+        set_run_font(r, size_pt=9, color=RGBColor(0x6B, 0x72, 0x80))
+        if is_field:
+            add_field(r, text_or_field)
+        else:
+            r.text = text_or_field
+
+
+def build_runs_tree_text(runs_dir: Path) -> str:
+    lines = ["runs/"]
+    subdirs = sorted([d for d in runs_dir.iterdir() if d.is_dir()])
+    for i, sd in enumerate(subdirs):
+        is_last_dir = i == len(subdirs) - 1
+        branch = "└── " if is_last_dir else "├── "
+        prefix = "    " if is_last_dir else "│   "
+        lines.append(f"{branch}{sd.name}/")
+        files = sorted([f for f in sd.iterdir() if f.is_file()])
+        for j, fp in enumerate(files):
+            f_branch = "└── " if j == len(files) - 1 else "├── "
+            lines.append(f"{prefix}{f_branch}{fp.name}")
+    return "\n".join(lines)
 
 
 def add_code_block(doc: Document, code_text: str):
@@ -95,7 +148,11 @@ def add_code_block(doc: Document, code_text: str):
     r._element.rPr.rFonts.set(qn("w:eastAsia"), "微软雅黑")
     r.font.size = Pt(8.8)
     r.font.color.rgb = RGBColor(0x11, 0x18, 0x27)
-    doc.add_paragraph().paragraph_format.space_after = Pt(2)
+    spacer = doc.add_paragraph()
+    spacer.paragraph_format.space_before = Pt(0)
+    spacer.paragraph_format.space_after = Pt(2)
+    r_sp = spacer.add_run("")
+    r_sp.font.size = Pt(2)
 
 
 def add_styled_table(
@@ -117,7 +174,7 @@ def add_styled_table(
     for j, h in enumerate(headers):
         cell = table.cell(0, j)
         set_cell_bg(cell, "1E3A8A")
-        set_cell_margins(cell, top=80, bottom=80, left=90, right=90)
+        set_cell_margins(cell, top=58, bottom=58, left=90, right=90)
         cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
         p = cell.paragraphs[0]
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -130,17 +187,21 @@ def add_styled_table(
         for j, val in enumerate(row):
             cell = table.cell(i + 1, j)
             set_cell_bg(cell, bg)
-            set_cell_margins(cell, top=65, bottom=65, left=90, right=90)
+            set_cell_margins(cell, top=48, bottom=48, left=90, right=90)
             cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
             p = cell.paragraphs[0]
             p.paragraph_format.space_after = Pt(0)
             r = p.add_run(str(val))
             set_run_font(r, size_pt=9.0, color=RGBColor(0x1F, 0x29, 0x37))
 
-    doc.add_paragraph().paragraph_format.space_after = Pt(3)
+    spacer = doc.add_paragraph()
+    spacer.paragraph_format.space_before = Pt(0)
+    spacer.paragraph_format.space_after = Pt(2)
+    r_sp = spacer.add_run("")
+    r_sp.font.size = Pt(2)
 
 
-def add_figure(doc: Document, img_path: Path, caption: str, width_cm: float = 15.2):
+def add_figure(doc: Document, img_path: Path, caption: str, width_cm: float = 14.2):
     if not img_path.is_file():
         add_body_para(doc, f"[缺失图片: {img_path.name}]")
         return
@@ -183,10 +244,11 @@ def main() -> None:
     for section in doc.sections:
         section.page_width = Cm(21.0)
         section.page_height = Cm(29.7)
-        section.top_margin = Cm(2.3)
-        section.bottom_margin = Cm(2.3)
+        section.top_margin = Cm(2.0)
+        section.bottom_margin = Cm(2.0)
         section.left_margin = Cm(2.2)
         section.right_margin = Cm(2.2)
+        configure_footer_page_numbers(section)
 
     # ==================== 1. 封面 ====================
     p_top = doc.add_paragraph()
@@ -208,10 +270,9 @@ def main() -> None:
 
     cover_rows = [
         ["课程名称", "深度学习算法应用与部署（PyTorch 框架）"],
-        ["专业班级", "________________________（提交前请填写）"],
-        ["学生姓名", "________________________（提交前请填写）"],
-        ["学    号", "________________________（提交前请填写）"],
-        ["指导教师", "________________________（提交前请填写）"],
+        ["专业班级", "25大数据(本)"],
+        ["学生姓名", "姚荣涛"],
+        ["学    号", "202311055423"],
         ["提交日期", "2026 年 12 月"],
     ]
     add_styled_table(doc, ["项目信息", "填写内容"], cover_rows)
@@ -253,7 +314,7 @@ def main() -> None:
         doc,
         "系统分为离线训练评估链路与在线推理展示链路两部分。离线链路读取清洗后的真实数据，通过统一数据模块训练并记录 TensorBoard 日志，产出最佳权重文件；在线链路通过 Flask 加载同一份权重和预处理函数，接收浏览器上传图像并返回 JSON 推理结果。",
     )
-    add_figure(doc, figures_dir / "system_architecture.png", "图 1 智能花卉品种识别与养护助手系统总体架构图", width_cm=15.8)
+    add_figure(doc, figures_dir / "system_architecture.png", "图 1 智能花卉品种识别与养护助手系统总体架构图", width_cm=14.2)
 
     # ==================== 4. 真实数据集证明（必含项 1） ====================
     add_heading_1(doc, "3 真实数据集证明（必含核心内容）")
@@ -292,14 +353,14 @@ def main() -> None:
         split_rows,
         "表 2 真实花卉数据集清洗后规模与独立划分清单",
     )
-    add_figure(doc, figures_dir / "class_distribution.png", "图 2 五类花卉样本分布与独立划分柱状图", width_cm=14.2)
+    add_figure(doc, figures_dir / "class_distribution.png", "图 2 五类花卉样本分布与独立划分柱状图", width_cm=13.4)
 
     add_heading_2(doc, "3.3 真实数据样例图展示（≥ 10 张）")
     add_body_para(
         doc,
         "以下展示从真实数据集中抽取并保存至 dataset/samples/ 的 10 张清晰样例图（每类 2 张），每张图片下方均标明中文类别、英文标签与对应文件名：",
     )
-    add_figure(doc, figures_dir / "sample_grid.png", "图 3 真实花卉数据集 10 张样例原图展示", width_cm=16.0)
+    add_figure(doc, figures_dir / "sample_grid.png", "图 3 真实花卉数据集 10 张样例原图展示", width_cm=14.6)
 
     # ==================== 5. 数据探索与预处理 ====================
     add_heading_1(doc, "4 数据探索与预处理")
@@ -309,7 +370,7 @@ def main() -> None:
     )
     tf_rows = [
         ["训练集 (E1 基线)", "Resize(128×128) → ToTensor → ImageNet Normalize", "快速建立无数据增强的轻量基线"],
-        ["训练集 (E2 冻结)", "RandomResizedCrop(224) → HorizontalFlip → ToTensor → Normalize", "适配 ResNet18 输入分布并保留基础几何变化"],
+        ["训练集 (E2 冻结)", "Resize(224×224) → ToTensor → ImageNet Normalize", "无数据增强，严格控制变量以独立验证 ImageNet 特征迁移效果"],
         ["训练集 (E3 微调)", "RandomResizedCrop(224, 0.75~1.0) → HorizontalFlip(0.5) → ColorJitter → Normalize", "增强尺度、视角与光照鲁棒性，抑制过拟合"],
         ["验证 / 测试 / 网页推理", "Resize(256) → CenterCrop(224) → ToTensor → ImageNet Normalize", "确定性预处理，确保评估与线上推理结果稳定可复现"],
     ]
@@ -322,7 +383,7 @@ def main() -> None:
         doc,
         f"项目对比了从零训练的 4 层卷积神经网络 BaselineCNN 与基于 ImageNet-1K 预训练的 ResNet18（FlowerResNet18）。由于花卉数据集规模为 {data_summary['clean_total']} 张，直接从零训练深层网络容易收敛不足，而 ResNet18 拥有 11,179,077 个参数和残差连接结构，在 ImageNet 上已充分学习到边缘、纹理与物体局部特征，通过迁移学习微调即可兼顾高精度与 CPU 毫秒级推理速度。",
     )
-    add_figure(doc, figures_dir / "model_architecture.png", "图 4 最终最优模型 FlowerResNet18 迁移学习结构示意图", width_cm=15.8)
+    add_figure(doc, figures_dir / "model_architecture.png", "图 4 最终最优模型 FlowerResNet18 迁移学习结构示意图", width_cm=14.5)
 
     add_heading_2(doc, "5.2 最佳模型文件清单与核心参数")
     cfg_rows = [
@@ -354,11 +415,12 @@ with torch.no_grad():
 
     # ==================== 7. TensorBoard 日志说明（必含项 3） ====================
     add_heading_1(doc, "6 TensorBoard 日志说明（必含核心内容）")
-    add_heading_2(doc, "7.1 日志目录结构与启动命令")
+    add_heading_2(doc, "6.1 日志目录结构与启动命令")
     add_body_para(
         doc,
-        "训练脚本 src/train.py 为三组独立实验分别创建独立的 SummaryWriter 日志目录，完整保存在 runs/ 文件夹中，确保各组曲线互不覆盖。启动 TensorBoard 的命令如下：",
+        "训练脚本 src/train.py 为三组独立实验分别创建独立的 SummaryWriter 日志目录，完整保存在 runs/ 文件夹中，确保各组曲线互不覆盖。完整 runs/ 日志目录结构与启动命令如下：",
     )
+    add_code_block(doc, build_runs_tree_text(project_root / "runs"))
     add_code_block(
         doc,
         """# 启动 TensorBoard 服务并监听 6006 端口
@@ -411,15 +473,15 @@ tensorboard --logdir runs --port 6006
     )
 
     add_heading_2(doc, "7.2 TensorBoard 训练 Loss 与准确率曲线分析")
-    add_figure(doc, figures_dir / "tb_curves_comparison.png", "图 5 三组实验 Loss 与 Accuracy 训练变化对比曲线（解析自真实 runs/ 日志）", width_cm=15.8)
-    add_figure(doc, figures_dir / "tensorboard_screenshot.png", "图 6 本地 TensorBoard SCALARS 页面真实运行截图（http://127.0.0.1:6006）", width_cm=15.8)
+    add_figure(doc, figures_dir / "tb_curves_comparison.png", "图 5 三组实验 Loss 与 Accuracy 训练变化对比曲线（解析自真实 runs/ 日志）", width_cm=14.0)
+    add_figure(doc, figures_dir / "tensorboard_screenshot.png", "图 6 本地 TensorBoard SCALARS 页面真实运行截图（http://127.0.0.1:6006）", width_cm=14.0)
 
     e1 = exp_summary["experiments"]["e1"]
     e2 = exp_summary["experiments"]["e2"]
     e3 = exp_summary["experiments"]["e3"]
     add_body_para(
         doc,
-        f"曲线收敛与现象分析：① E1（自建轻量 CNN）由于参数量仅 {e1['total_params']:,} 且从零随机初始化，训练 10 轮后验证准确率达到 {e1['best_val_acc']*100:.2f}%（Epoch {e1['best_epoch']}），第 8 轮曾出现轻微震荡，受限于特征提取深度，存在明显欠拟合；② E2（ResNet18 冻结主干）利用 ImageNet 预训练特征，第 1 轮验证准确率即跃升至 83.36%，第 {e2['best_epoch']} 轮达到 {e2['best_val_acc']*100:.2f}%，随后第 5~6 轮趋于饱和，验证了通用特征迁移的有效性，但固定主干限制了花卉细粒度纹理的进一步适配；③ E3（ResNet18 全量微调+数据增强+余弦退火）在第 1 轮冻结热身后于第 2 轮解冻全网，训练 Loss 从 1.4988 平滑下降至 0.2786，验证准确率在第 {e3['best_epoch']} 轮达到最高 {e3['best_val_acc']*100:.2f}%（Macro-F1={e3['best_val_macro_f1']*100:.2f}%），第 6 轮验证准确率维持在 93.60% 且未出现明显过拟合回升，因此选定 E3 Epoch {e3['best_epoch']} 作为最终部署模型。",
+        f"曲线收敛与现象分析：① E1（自建轻量 CNN）由于参数量仅 {e1['total_params']:,} 且从零随机初始化，训练 10 轮后验证准确率达到 {e1['best_val_acc']*100:.2f}%（Epoch {e1['best_epoch']}），第 8 轮曾出现轻微震荡，受限于特征提取深度，存在明显欠拟合；② E2（ResNet18 冻结主干）利用 ImageNet 预训练特征，第 1 轮验证准确率即跃升至 83.36%，第 {e2['best_epoch']} 轮达到 {e2['best_val_acc']*100:.2f}%，随后第 5~6 轮趋于饱和，验证了通用特征迁移的有效性，但固定主干限制了花卉细粒度纹理的进一步适配；③ E3（ResNet18 全量微调+数据增强+余弦退火）在第 1 轮冻结热身（Val Acc=65.81%）后，于第 2 轮解冻全网形成关键拐点（Val Acc 跃升至 86.65%），训练 Loss 从 1.4988 平滑下降至 0.2786，验证准确率在第 {e3['best_epoch']} 轮达到峰值 {e3['best_val_acc']*100:.2f}%（Macro-F1={e3['best_val_macro_f1']*100:.2f}%），第 6 轮维持在 93.60% 且未出现明显过拟合。需要说明的是，E3 的验证集 Loss（0.3892）略高于 E2（0.3679），这是因为 E3 启用了 label_smoothing=0.05（五分类理论最小交叉熵下界约为 0.243，而非硬标签的 0），主动抑制了模型对单一类别的过度自信，从而换取了更高的泛化准确率。",
     )
 
     add_heading_2(doc, "7.3 独立测试集整体指标与混淆矩阵")
@@ -443,15 +505,15 @@ tensorboard --logdir runs --port 6006
             m["support"],
         ])
     add_styled_table(doc, ["花卉类别", "Precision", "Recall", "F1-Score", "测试样本数"], per_cls_rows, "表 8 各类别测试集细粒度指标表")
-    add_figure(doc, figures_dir / "confusion_matrix.png", "图 7 独立测试集五分类混淆矩阵", width_cm=12.5)
+    add_figure(doc, figures_dir / "confusion_matrix.png", "图 7 独立测试集五分类混淆矩阵", width_cm=11.5)
 
     add_heading_2(doc, "7.4 正确与错误案例分析（≥5 正确 + ≥2 错误）")
     add_body_para(
         doc,
         f"在 {eval_results['test_total']} 张测试样本中共正确识别 {eval_results['correct_total']} 张、误判 {eval_results['error_total']} 张。下图展示了 6 个覆盖全部五类花卉的高置信度正确预测案例与 4 个典型错误预测案例：",
     )
-    add_figure(doc, figures_dir / "correct_cases.png", "图 8 测试集典型正确预测案例（共 6 例，含真实/预测标签与 Top-3）", width_cm=15.6)
-    add_figure(doc, figures_dir / "error_cases.png", "图 9 测试集典型错误预测案例（共 4 例，含真实/预测标签与 Top-3）", width_cm=15.6)
+    add_figure(doc, figures_dir / "correct_cases.png", "图 8 测试集典型正确预测案例（共 6 例，含真实/预测标签与 Top-3）", width_cm=14.2)
+    add_figure(doc, figures_dir / "error_cases.png", "图 9 测试集典型错误预测案例（共 4 例，含真实/预测标签与 Top-3）", width_cm=13.5)
 
     err_rows = []
     for ec in eval_results["error_cases"]:
@@ -460,7 +522,7 @@ tensorboard --logdir runs --port 6006
     add_styled_table(doc, ["样本文件名", "真实标签", "误判预测", "置信度", "Top-3 分布"], err_rows, "表 9 典型错误样本明细与 Top-3 概率")
     add_body_para(
         doc,
-        "误差原因诊断与改进方向：从混淆矩阵和错误案例可见，错误主要集中在 roses 与 tulips 的相互混淆，以及少数特写或远景花卉。原因在于：① 红色或粉色花苞在局部近景特写下花瓣层叠纹理高度相似；② 部分图像存在复杂草丛背景或严重逆光遮挡，导致特征提取偏移。后续可通过补充花苞期局部样本、提高输入分辨率或引入多尺度推理（TTA）进一步减少混淆。",
+        "误差原因诊断与改进方向：结合图 9 与表 9 的 4 个典型错误样本可见具体成因：① roses_test_0096.jpg（roses→tulips）为侧面含苞待放的单朵花蕾，花瓣紧拢呈杯状轮廓，与郁金香形态高度接近；② sunflowers_test_0064.jpg（sunflowers→tulips）存在强烈逆光与背景过曝，花盘中心褐色纹理被阴影掩盖，导致黄色花瓣特征与黄郁金香混淆；③ roses_test_0009.jpg（roses→daisy）属于双花同框导致的标签噪声，前景大面积白色雏菊占据视觉主导而真实标注为背景红玫瑰；④ daisy_test_0078.jpg（daisy→tulips）为大场景庭院远景图，雏菊花丛占画面比例不足 5%，在 CenterCrop(224) 后细节严重丢失。后续可通过补充花苞期与逆光样本、引入前景显著性裁剪或目标检测定位主体进一步降低误判。",
     )
 
     # ==================== 9. 前端页面与接口设计 ====================
@@ -470,7 +532,7 @@ tensorboard --logdir runs --port 6006
         doc,
         "前端采用原生 HTML5 + CSS3 + JavaScript 开发，与 Flask 后端无缝集成。页面分为顶部服务状态栏（动态调用 /health 与 /model-info）、左侧图片上传与预览区（支持拖拽上传、点击选择、摄像头拍照、前端格式大小预校验及 5 类真实样例快捷触发）和右侧实时推理结果区（加载态、错误提示、识别结果、置信度、Top-3 概率条、耗时与养护指南）。",
     )
-    add_figure(doc, figures_dir / "frontend_screenshot.png", "图 10 本地 Flask 前端页面上传 demo_sunflowers.jpg 实时预测运行截图", width_cm=15.8)
+    add_figure(doc, figures_dir / "frontend_screenshot.png", "图 10 本地 Flask 前端页面上传 demo_sunflowers.jpg 实时预测运行截图", width_cm=14.5)
 
     add_heading_2(doc, "8.2 后端 RESTful API 接口设计")
     api_rows = [
@@ -629,7 +691,7 @@ docker run -d --name flower-app -p 5000:5000 flower-classifier:v1""",
         ["TensorBoard 使用文档", "https://www.tensorflow.org/tensorboard"],
         ["Flask Web 框架文档", "https://flask.palletsprojects.com/"],
         ["Docker 官方文档", "https://docs.docker.com/"],
-        ["本项目开源代码仓库", "见 source_repository.txt（提交前请替换为实际 GitHub/Gitee 仓库地址）"],
+        ["本项目开源代码仓库", "https://github.com/Yrot1/flower-recognition-pytorch-"],
     ]
     add_styled_table(doc, ["参考资料名称", "链接或说明"], ref_rows, "表 15 参考资料与项目地址")
 

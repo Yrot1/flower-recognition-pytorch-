@@ -20,7 +20,7 @@ def add_path_to_zip(zf: zipfile.ZipFile, src: Path, arc_prefix: str) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Package final coursework zip")
-    parser.add_argument("--class-name", default="班级", help="Student class name prefix")
+    parser.add_argument("--class-name", default="25大数据(本)", help="Student class name prefix")
     parser.add_argument("--project-name", default="智能花卉品种识别与养护助手", help="Project name")
     args = parser.parse_args()
 

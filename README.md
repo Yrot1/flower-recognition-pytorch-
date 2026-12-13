@@ -4,8 +4,9 @@
 本项目为深度学习课程期末设计案例，围绕“**真实数据获取 → PyTorch 迁移学习训练 → TensorBoard 过程监控 → Flask 实时推理 → 响应式网页展示**”构建完整的端到端智能视觉应用。系统支持对 **雏菊 (daisy)、蒲公英 (dandelion)、玫瑰 (roses)、向日葵 (sunflowers)、郁金香 (tulips)** 五类常见花卉图像进行实时品种识别，并返回 Top-1 类别、置信度、Top-3 概率分布、推理耗时及花语/光照/浇水/温度养护建议。
 
 ## 2. 开源仓库地址
-- 平台：GitHub / Gitee / GitLab
-- 项目地址：见 `source_repository.txt`（提交前请替换为实际公开仓库地址）
+- 平台：GitHub
+- 项目地址：https://github.com/Yrot1/flower-recognition-pytorch-
+- 仓库可见性：公开（同步记录于 `source_repository.txt`）
 
 ## 3. 环境安装方法
 - 操作系统：Windows 10 / 11（或 Linux / macOS）
