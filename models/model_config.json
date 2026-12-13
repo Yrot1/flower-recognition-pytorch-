@@ -1,0 +1,68 @@
+{
+  "model_name": "resnet18",
+  "model_version": "E3-resnet18_finetune_lr3e-4",
+  "exp_id": "E3",
+  "num_classes": 5,
+  "classes": [
+    "daisy",
+    "dandelion",
+    "roses",
+    "sunflowers",
+    "tulips"
+  ],
+  "class_zh_map": {
+    "daisy": "雏菊",
+    "dandelion": "蒲公英",
+    "roses": "玫瑰",
+    "sunflowers": "向日葵",
+    "tulips": "郁金香"
+  },
+  "care_guides": {
+    "daisy": {
+      "flower_language": "纯洁之美、天真快乐与深埋心底的爱",
+      "sunlight": "喜充足阳光，每天需 4~6 小时散射光或直射光",
+      "watering": "保持盆土微润即可，表土干后浇透，切忌积水烂根",
+      "temperature": "适宜生长温度 15~25°C，耐寒性较好，夏季注意遮阴通风"
+    },
+    "dandelion": {
+      "flower_language": "无法停留的爱、勇敢无畏与自由远行",
+      "sunlight": "强喜光植物，全日照环境下花朵开放最饱满",
+      "watering": "耐旱能力较强，土壤偏干时再浇水，避免长期涝渍",
+      "temperature": "适应性强，10~28°C 均可健壮生长"
+    },
+    "roses": {
+      "flower_language": "炽热的爱、浪漫真诚与尊重祝福",
+      "sunlight": "喜阳耐半阴，每天至少 6 小时光照可促进花苞饱满",
+      "watering": "遵循见干见湿原则，浇水尽量避开叶片和花瓣以防病害",
+      "temperature": "最适温度 18~26°C，花谢后及时修剪残花促发新枝"
+    },
+    "sunflowers": {
+      "flower_language": "信念、光辉、忠诚与沉默而坚定的爱",
+      "sunlight": "极喜强光，全日照向阳处生长最佳，避免长期荫蔽",
+      "watering": "生长期需水量较大，保持土壤湿润但排水良好",
+      "temperature": "喜温暖环境，适宜温度 18~30°C，注意防风防倒伏"
+    },
+    "tulips": {
+      "flower_language": "博爱、体贴、高雅与永恒的祝福",
+      "sunlight": "生长期喜温和阳光，花期适当散射光可延长观赏期",
+      "watering": "球根植物忌积水，保持土壤微潮偏干，花后减少浇水",
+      "temperature": "喜凉爽环境，适宜温度 12~20°C，高温易提前凋谢"
+    }
+  },
+  "image_size": 224,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "total_params": 11179077,
+  "best_epoch": 5,
+  "best_val_acc": 0.93601,
+  "best_val_macro_f1": 0.93678,
+  "weights_path": "models/best_model.pth"
+}

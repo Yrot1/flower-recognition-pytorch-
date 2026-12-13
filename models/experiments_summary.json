@@ -1,0 +1,280 @@
+{
+  "seed": 42,
+  "device": "CPU",
+  "best_exp_key": "e3",
+  "experiments": {
+    "e1": {
+      "exp_key": "e1",
+      "exp_id": "E1",
+      "title": "自建轻量 CNN 基线",
+      "run_name": "baseline_cnn_lr1e-3",
+      "model_name": "baseline_cnn",
+      "pretrained": false,
+      "image_size": 128,
+      "augment": false,
+      "epochs": 10,
+      "batch_size": 32,
+      "lr": 0.001,
+      "optimizer": "Adam",
+      "scheduler": "None",
+      "label_smoothing": 0.0,
+      "freeze_epochs": 0,
+      "total_params": 241829,
+      "best_epoch": 9,
+      "best_val_acc": 0.70932,
+      "best_val_macro_f1": 0.70463,
+      "elapsed_sec": 307.37,
+      "checkpoint_path": "models/e1_best.pth",
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 1.17585,
+          "val_loss": 1.11672,
+          "train_acc": 0.53104,
+          "val_acc": 0.57952,
+          "val_macro_f1": 0.56271,
+          "lr": 0.001
+        },
+        {
+          "epoch": 2,
+          "train_loss": 1.00733,
+          "val_loss": 0.96534,
+          "train_acc": 0.60797,
+          "val_acc": 0.65265,
+          "val_macro_f1": 0.64746,
+          "lr": 0.001
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.93412,
+          "val_loss": 0.94296,
+          "train_acc": 0.63022,
+          "val_acc": 0.64717,
+          "val_macro_f1": 0.64416,
+          "lr": 0.001
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.86724,
+          "val_loss": 1.05169,
+          "train_acc": 0.67317,
+          "val_acc": 0.6234,
+          "val_macro_f1": 0.61363,
+          "lr": 0.001
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.84485,
+          "val_loss": 1.10306,
+          "train_acc": 0.67981,
+          "val_acc": 0.62523,
+          "val_macro_f1": 0.62235,
+          "lr": 0.001
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.82612,
+          "val_loss": 0.90822,
+          "train_acc": 0.67005,
+          "val_acc": 0.64899,
+          "val_macro_f1": 0.63259,
+          "lr": 0.001
+        },
+        {
+          "epoch": 7,
+          "train_loss": 0.79986,
+          "val_loss": 1.0417,
+          "train_acc": 0.69309,
+          "val_acc": 0.63254,
+          "val_macro_f1": 0.63434,
+          "lr": 0.001
+        },
+        {
+          "epoch": 8,
+          "train_loss": 0.76652,
+          "val_loss": 1.17051,
+          "train_acc": 0.69816,
+          "val_acc": 0.57038,
+          "val_macro_f1": 0.55119,
+          "lr": 0.001
+        },
+        {
+          "epoch": 9,
+          "train_loss": 0.73014,
+          "val_loss": 0.80128,
+          "train_acc": 0.72433,
+          "val_acc": 0.70932,
+          "val_macro_f1": 0.70463,
+          "lr": 0.001
+        },
+        {
+          "epoch": 10,
+          "train_loss": 0.74082,
+          "val_loss": 0.77922,
+          "train_acc": 0.73018,
+          "val_acc": 0.70018,
+          "val_macro_f1": 0.67662,
+          "lr": 0.001
+        }
+      ]
+    },
+    "e2": {
+      "exp_key": "e2",
+      "exp_id": "E2",
+      "title": "ResNet18 冻结主干迁移学习",
+      "run_name": "resnet18_frozen_lr1e-3",
+      "model_name": "resnet18",
+      "pretrained": true,
+      "image_size": 224,
+      "augment": false,
+      "epochs": 6,
+      "batch_size": 32,
+      "lr": 0.001,
+      "optimizer": "AdamW",
+      "scheduler": "StepLR",
+      "label_smoothing": 0.0,
+      "freeze_epochs": 6,
+      "total_params": 11179077,
+      "best_epoch": 4,
+      "best_val_acc": 0.87934,
+      "best_val_macro_f1": 0.87914,
+      "elapsed_sec": 326.98,
+      "checkpoint_path": "models/e2_best.pth",
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 1.06184,
+          "val_loss": 0.59276,
+          "train_acc": 0.59898,
+          "val_acc": 0.83364,
+          "val_macro_f1": 0.8332,
+          "lr": 0.001
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.62089,
+          "val_loss": 0.4493,
+          "train_acc": 0.78954,
+          "val_acc": 0.86106,
+          "val_macro_f1": 0.85943,
+          "lr": 0.001
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.53374,
+          "val_loss": 0.39235,
+          "train_acc": 0.81374,
+          "val_acc": 0.87569,
+          "val_macro_f1": 0.87588,
+          "lr": 0.001
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.48543,
+          "val_loss": 0.37467,
+          "train_acc": 0.82741,
+          "val_acc": 0.87934,
+          "val_macro_f1": 0.87914,
+          "lr": 0.0005
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.47964,
+          "val_loss": 0.38254,
+          "train_acc": 0.83132,
+          "val_acc": 0.86837,
+          "val_macro_f1": 0.867,
+          "lr": 0.0005
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.45273,
+          "val_loss": 0.36793,
+          "train_acc": 0.84811,
+          "val_acc": 0.8702,
+          "val_macro_f1": 0.86904,
+          "lr": 0.0005
+        }
+      ]
+    },
+    "e3": {
+      "exp_key": "e3",
+      "exp_id": "E3",
+      "title": "ResNet18 全量微调 + 数据增强 + 余弦退火",
+      "run_name": "resnet18_finetune_lr3e-4",
+      "model_name": "resnet18",
+      "pretrained": true,
+      "image_size": 224,
+      "augment": true,
+      "epochs": 6,
+      "batch_size": 32,
+      "lr": 0.0003,
+      "optimizer": "AdamW",
+      "scheduler": "CosineAnnealingLR",
+      "label_smoothing": 0.05,
+      "freeze_epochs": 1,
+      "total_params": 11179077,
+      "best_epoch": 5,
+      "best_val_acc": 0.93601,
+      "best_val_macro_f1": 0.93678,
+      "elapsed_sec": 789.24,
+      "checkpoint_path": "models/e3_best.pth",
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 1.49882,
+          "val_loss": 1.10136,
+          "train_acc": 0.37368,
+          "val_acc": 0.65814,
+          "val_macro_f1": 0.64858,
+          "lr": 0.0003
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.59521,
+          "val_loss": 0.53801,
+          "train_acc": 0.85084,
+          "val_acc": 0.86654,
+          "val_macro_f1": 0.86481,
+          "lr": 0.0003
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.40668,
+          "val_loss": 0.502,
+          "train_acc": 0.93831,
+          "val_acc": 0.90676,
+          "val_macro_f1": 0.90773,
+          "lr": 0.0002713525491562421
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.3401,
+          "val_loss": 0.46634,
+          "train_acc": 0.97345,
+          "val_acc": 0.90128,
+          "val_macro_f1": 0.90179,
+          "lr": 0.0001963525491562421
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.2954,
+          "val_loss": 0.38917,
+          "train_acc": 0.98633,
+          "val_acc": 0.93601,
+          "val_macro_f1": 0.93678,
+          "lr": 0.00010364745084375788
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.27859,
+          "val_loss": 0.3946,
+          "train_acc": 0.99102,
+          "val_acc": 0.93601,
+          "val_macro_f1": 0.93633,
+          "lr": 2.8647450843757894e-05
+        }
+      ]
+    }
+  }
+}
