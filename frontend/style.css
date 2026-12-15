@@ -45,7 +45,7 @@ body {
   padding: 20px 22px;
 }
 
-/* Topbar */
+/* 顶部状态栏 */
 .topbar {
   background: linear-gradient(135deg, #1b5e3a 0%, #2b8a57 100%);
   color: #ffffff;
@@ -111,7 +111,7 @@ body {
   color: #991b1b;
 }
 
-/* Main two-column layout */
+/* 主体双栏布局 */
 .main-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -145,7 +145,7 @@ body {
   border-radius: 999px;
 }
 
-/* Drop zone */
+/* 图片拖拽与上传区 */
 .drop-zone {
   border: 2px dashed #b9d3c3;
   border-radius: 12px;
@@ -205,7 +205,7 @@ body {
   gap: 12px;
 }
 
-/* Buttons */
+/* 操作按钮区 */
 .action-row {
   display: flex;
   flex-wrap: wrap;
@@ -252,7 +252,7 @@ body {
   color: var(--muted);
 }
 
-/* Samples */
+/* 快捷样例区 */
 .samples-bar {
   margin-top: 16px;
   padding-top: 12px;
@@ -289,7 +289,7 @@ body {
   background: var(--accent-soft);
 }
 
-/* Alerts */
+/* 提示与警告框 */
 .alert {
   margin-top: 12px;
   padding: 10px 13px;
@@ -309,7 +309,7 @@ body {
   border: 1px solid #f5dfa2;
 }
 
-/* Result area */
+/* 推理结果展示区 */
 .result-empty,
 .result-loading {
   min-height: 290px;
@@ -443,7 +443,7 @@ body {
   font-size: 13px;
 }
 
-/* Footer */
+/* 底部说明区 */
 .footer-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

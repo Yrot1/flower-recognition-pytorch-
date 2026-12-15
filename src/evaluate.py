@@ -1,4 +1,4 @@
-"""Evaluate best_model.pth on independent test set and generate evaluation figures."""
+"""在独立测试集上评估 best_model.pth 性能并生成混淆矩阵与典型案例图。"""
 
 import json
 import time
@@ -32,7 +32,7 @@ def measure_cpu_latency(
     transform,
     device: torch.device,
 ) -> Dict[str, float]:
-    """Measure single-image CPU inference latency on 20 images x 3 repeats (excluding warmup)."""
+    """在 CPU 上实测单图推理耗时（20 张图片 × 重复 3 次，不含预热）。"""
     model.eval()
     sample_paths = image_paths[:20]
     tensors = []
@@ -40,7 +40,7 @@ def measure_cpu_latency(
         with Image.open(p) as img:
             tensors.append(transform(img.convert("RGB")).unsqueeze(0))
 
-    # Warmup
+    # 先进行 3 次前向推理预热
     with torch.no_grad():
         for t in tensors[:3]:
             _ = model(t.to(device))
@@ -197,7 +197,7 @@ def main() -> None:
             "support": int(per_sup[i]),
         }
 
-    # Detailed case records
+    # 逐样本记录真实类别、预测类别与 Top-3 概率
     records = []
     for idx, (img_path, true_idx) in enumerate(test_ds.samples):
         probs = all_probs[idx]
@@ -218,7 +218,7 @@ def main() -> None:
             }
         )
 
-    # Select 6 representative correct cases (at least 1 per class) & up to 4 error cases
+    # 筛选 6 个高置信度正确预测典型案例（覆盖全部 5 类）与最多 4 个错误案例
     correct_cases = []
     for c in classes:
         cls_correct = [r for r in records if r["correct"] and r["true_class"] == c]

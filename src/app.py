@@ -1,4 +1,4 @@
-"""Flask backend for real-time flower recognition inference."""
+"""基于 Flask 的花卉品种实时推理后端服务。"""
 
 import io
 import json
@@ -19,7 +19,7 @@ from dataset import get_transforms  # noqa: E402
 from model import build_model  # noqa: E402
 
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
-MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024  # 10 MB
+MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024  # 单文件最大限制 10 MB
 LOW_CONFIDENCE_THRESHOLD = 0.65
 
 app = Flask(
@@ -29,7 +29,7 @@ app = Flask(
 )
 app.config["MAX_CONTENT_LENGTH"] = MAX_FILE_SIZE_BYTES
 
-# Global runtime state loaded once at startup
+# 全局模型运行状态（服务启动时一次性加载并常驻内存）
 MODEL_STATE = {
     "loaded": False,
     "error": None,
@@ -221,7 +221,7 @@ def init_app_or_exit() -> None:
         sys.exit(1)
 
 
-# Load model automatically for both WSGI (gunicorn src.app:app) and direct execution
+# 无论是 WSGI（gunicorn src.app:app）还是直接运行均自动加载模型
 init_app_or_exit()
 
 if __name__ == "__main__":

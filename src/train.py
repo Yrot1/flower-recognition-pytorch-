@@ -1,4 +1,4 @@
-"""Train 3 comparative PyTorch experiments with TensorBoard logging."""
+"""运行三组 PyTorch 对照实验并自动记录 TensorBoard 训练日志。"""
 
 import argparse
 import json
@@ -171,6 +171,7 @@ def run_single_experiment(
         shutil.rmtree(runs_dir)
     runs_dir.mkdir(parents=True, exist_ok=True)
 
+    # 1. 数据加载：构建训练集与验证集 DataLoader
     train_tf = get_transforms(
         mode="train", image_size=cfg["image_size"], augment=cfg["augment"]
     )
@@ -179,7 +180,7 @@ def run_single_experiment(
     train_ds = FlowerDataset(dataset_dir / "train", transform=train_tf)
     val_ds = FlowerDataset(dataset_dir / "val", transform=val_tf)
 
-    num_workers = 0  # Windows safe and deterministic
+    num_workers = 0  # Windows 环境下保持单进程加载以确保可复现性
     train_loader = DataLoader(
         train_ds,
         batch_size=cfg["batch_size"],
@@ -195,6 +196,7 @@ def run_single_experiment(
         pin_memory=(device.type == "cuda"),
     )
 
+    # 2. 构建模型并根据配置决定是否先冻结卷积主干
     model = build_model(
         cfg["model_name"], num_classes=len(CLASS_NAMES), pretrained=cfg["pretrained"]
     ).to(device)
@@ -202,6 +204,7 @@ def run_single_experiment(
     if cfg["model_name"] == "resnet18" and cfg["freeze_epochs"] > 0:
         model.freeze_backbone()
 
+    # 3. 定义交叉熵损失函数（含 Label Smoothing）与优化器/学习率调度器
     total_params, trainable_params = count_parameters(model)
     criterion = nn.CrossEntropyLoss(label_smoothing=cfg["label_smoothing"])
 
@@ -236,7 +239,7 @@ def run_single_experiment(
     )
 
     for epoch in range(1, cfg["epochs"] + 1):
-        # Unfreeze backbone after warmup epochs for fine-tuning experiment
+        # 热身轮次结束后解冻全部主干参数，以余弦退火进行全量微调
         if (
             cfg["model_name"] == "resnet18"
             and cfg["freeze_epochs"] < cfg["epochs"]
@@ -260,6 +263,7 @@ def run_single_experiment(
             images = images.to(device, non_blocking=True)
             targets = targets.to(device, non_blocking=True)
 
+            # 4. 梯度清零 → 前向传播 → 计算损失 → 反向传播 → 更新参数
             optimizer.zero_grad()
             outputs = model(images)
             loss = criterion(outputs, targets)
@@ -282,6 +286,7 @@ def run_single_experiment(
         ):
             scheduler.step()
 
+        # 5. 将训练/验证 Loss、准确率与学习率写入 TensorBoard
         writer.add_scalar("Loss/train", train_loss, epoch)
         writer.add_scalar("Loss/val", val_metrics["loss"], epoch)
         writer.add_scalar("Accuracy/train", train_acc, epoch)
@@ -300,6 +305,7 @@ def run_single_experiment(
             }
         )
 
+        # 6. 按验证集 Macro-F1 择优保存最佳模型权重
         improved = (val_metrics["macro_f1"] > best_f1) or (
             abs(val_metrics["macro_f1"] - best_f1) < 1e-6 and val_metrics["acc"] > best_acc
         )
@@ -372,7 +378,7 @@ def main() -> None:
     for k in keys:
         existing[k] = run_single_experiment(k, project_root, device)
 
-    # Select overall best experiment by best_val_macro_f1
+    # 从全部对照实验中选出验证集 Macro-F1 最优的模型复制为 models/best_model.pth
     best_exp_key = max(existing.keys(), key=lambda k: existing[k]["best_val_macro_f1"])
     best_exp = existing[best_exp_key]
     best_ckpt_src = project_root / best_exp["checkpoint_path"]

@@ -227,7 +227,7 @@ dropZone.addEventListener("drop", (e) => {
   }
 });
 
-// Quick sample chips: fetch real image bytes and submit to /predict
+// 快速体验样例按钮：获取真实样例字节流并发送至 /predict 接口
 document.querySelectorAll(".chip").forEach((btn) => {
   btn.addEventListener("click", async () => {
     const sampleName = btn.dataset.sample;

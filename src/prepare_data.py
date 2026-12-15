@@ -1,4 +1,4 @@
-"""Download, clean, deduplicate, and split the real flower_photos dataset."""
+"""下载、清洗、MD5/dHash 去重并划分真实 flower_photos 数据集。"""
 
 import csv
 import hashlib
@@ -31,7 +31,7 @@ def compute_md5(file_path: Path) -> str:
 
 
 def compute_dhash(img: Image.Image, hash_size: int = 8) -> str:
-    """Compute 64-bit difference hash (dHash) on grayscale resized image."""
+    """计算灰度缩放图像的 64 位差值感知哈希（dHash），用于近似重复图去重。"""
     gray = img.convert("L").resize((hash_size + 1, hash_size), Image.Resampling.LANCZOS)
     pixels = list(gray.getdata())
     bits = []
@@ -122,7 +122,7 @@ def main() -> None:
             except Exception:
                 stats["corrupted_removed"] += 1
 
-    # Clean previous split dirs if re-running
+    # 若重新运行脚本，先清理旧的划分目录
     for split_name in ("train", "val", "test"):
         split_dir = dataset_dir / split_name
         if split_dir.exists():
@@ -169,7 +169,7 @@ def main() -> None:
                 dst_path = dataset_dir / split_name / cls_name / out_name
                 with Image.open(src_path) as img:
                     rgb_img = img.convert("RGB")
-                    # Saving fresh RGB JPEG strips EXIF metadata cleanly
+                    # 重新保存为标准 RGB JPEG，自动剥离 EXIF 定位与设备元数据
                     rgb_img.save(dst_path, format="JPEG", quality=95)
 
                 manifest_rows.append(
@@ -186,14 +186,14 @@ def main() -> None:
                     }
                 )
 
-        # Save 3 clean sample images per class (15 total)
+        # 每类保存 3 张干净样例图（共 15 张）用于报告与前端快捷体验
         for s_idx in range(min(3, len(splits["train"]))):
             src_sample = splits["train"][s_idx][0]
             sample_out = samples_dir / f"{cls_name}_{s_idx + 1:02d}.jpg"
             with Image.open(src_sample) as img:
                 img.convert("RGB").save(sample_out, format="JPEG", quality=95)
 
-        # Save 1 unseen test image per class for user demo/recording (5 total)
+        # 每类从独立测试集抽取 1 张未参与训练的图像（共 5 张）用于现场演示
         if splits["test"]:
             demo_src = splits["test"][0][0]
             demo_out = demo_test_dir / f"demo_{cls_name}.jpg"
@@ -207,7 +207,7 @@ def main() -> None:
         writer.writeheader()
         writer.writerows(manifest_rows)
 
-    # Verify zero cross-split leakage
+    # 核验训练集、验证集与测试集之间零跨集合重复泄露
     split_hashes = {"train": set(), "val": set(), "test": set()}
     for row in manifest_rows:
         split_hashes[row["split"]].add(row["dhash"])

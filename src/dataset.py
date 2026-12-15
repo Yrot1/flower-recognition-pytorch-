@@ -1,4 +1,4 @@
-"""Dataset and unified preprocessing transforms for Flower Recognition."""
+"""花卉识别数据集封装与训练/评估/推理统一图像预处理模块。"""
 
 from pathlib import Path
 from typing import Callable, List, Optional, Tuple
@@ -26,11 +26,12 @@ def get_transforms(
     image_size: int = 224,
     augment: bool = True,
 ) -> transforms.Compose:
-    """Return consistent image preprocessing transforms for train/val/test/inference."""
+    """返回训练、验证、测试与线上推理共用的同源图像预处理流水线。"""
     normalize = transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD)
 
     if mode == "train":
         if augment:
+            # 训练阶段启用随机裁剪、水平翻转与色彩抖动，提升泛化能力
             return transforms.Compose(
                 [
                     transforms.RandomResizedCrop(image_size, scale=(0.75, 1.0)),
@@ -42,6 +43,7 @@ def get_transforms(
                     normalize,
                 ]
             )
+        # 不使用数据增强时执行确定性缩放
         return transforms.Compose(
             [
                 transforms.Resize((image_size, image_size)),
@@ -50,6 +52,7 @@ def get_transforms(
             ]
         )
 
+    # 验证、测试与线上推理统一执行确定性 Resize(256) + CenterCrop(224)
     if image_size == 224:
         return transforms.Compose(
             [
@@ -69,7 +72,7 @@ def get_transforms(
 
 
 class FlowerDataset(Dataset):
-    """PyTorch Dataset reading images organized as root/<class_name>/*.jpg."""
+    """自定义 PyTorch 数据集：按 root/<类别名>/*.jpg 目录结构读取真实花卉图像。"""
 
     def __init__(
         self,
